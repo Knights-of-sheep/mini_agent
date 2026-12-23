@@ -1,0 +1,247 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T09:20:00.000Z" agent="codex-study" version="24.7.17" type="device">
+  <diagram id="turn_main" name="1. run_turn 主流程">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="turn_main_2" value="codex-rs/core/src/session/turn.rs — run_turn 主流程图" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="900" height="32" as="geometry"/></mxCell>
+        <mxCell id="turn_main_3" value="行号对应当前仓库 turn.rs (L227–L1094)；包含 Turn 前置准备、压缩、主采样循环、错误分支与 Stop/Post-Turn 收尾。详见第 2 页：run_sampling_request &amp; 流式事件循环。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11.5;fontColor=#475569;" vertex="1" parent="1"><mxGeometry x="40" y="52" width="1180" height="24" as="geometry"/></mxCell>
+        <mxCell id="turn_main_4" value="阶段 A：Turn 启动与前置准备 (L227–L543)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="40" y="90" width="940" height="540" as="geometry"/></mxCell>
+        <mxCell id="turn_main_5" value="阶段 B：主采样循环 loop (L573–L1091)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F0F9FF;strokeColor=#60A5FA;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="40" y="650" width="1440" height="860" as="geometry"/></mxCell>
+        <mxCell id="turn_main_6" value="图例 Legend" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="1020" y="90" width="460" height="160" as="geometry"/></mxCell>
+        <mxCell id="turn_main_7" value="起止节点" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1E293B;strokeColor=#0F172A;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1040" y="130" width="120" height="34" as="geometry"/></mxCell>
+        <mxCell id="turn_main_8" value="核心采样/调用" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1180" y="130" width="120" height="34" as="geometry"/></mxCell>
+        <mxCell id="turn_main_9" value="条件分支" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1320" y="130" width="120" height="34" as="geometry"/></mxCell>
+        <mxCell id="turn_main_10" value="Hook / 注入" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#4C1D95;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1040" y="185" width="120" height="34" as="geometry"/></mxCell>
+        <mxCell id="turn_main_11" value="上下文压缩" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1180" y="185" width="120" height="34" as="geometry"/></mxCell>
+        <mxCell id="turn_main_12" value="错误 / 终止" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1320" y="185" width="120" height="34" as="geometry"/></mxCell>
+        <mxCell id="turn_main_13" value="run_turn() 入口
+(sess, turn_context, input, mcp_req, client_session, cancel)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1E293B;strokeColor=#0F172A;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="170" y="125" width="360" height="50" as="geometry"/></mxCell>
+        <mxCell id="turn_main_14" value="模型不支持 Audio 且
+input 含上传音频？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="215" y="195" width="270" height="68" as="geometry"/></mxCell>
+        <mxCell id="turn_main_15" value="记录 input 并返回 Err
+(unsupported_uploaded_audio)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="610" y="206" width="260" height="46" as="geometry"/></mxCell>
+        <mxCell id="turn_main_16" value="前置检查 &amp; 准备 (L253–267)
+Guardian 待处理检查 · drain_async_hook_results(true)
+复用或新建 ModelClientSession" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="150" y="282" width="400" height="56" as="geometry"/></mxCell>
+        <mxCell id="turn_main_17" value="auto_compaction_enabled？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="220" y="355" width="260" height="56" as="geometry"/></mxCell>
+        <mxCell id="turn_main_18" value="run_pre_sampling_compact() (L272–318)
+检查 comp_hash 变更 / 模型窗口缩小 / token 超限
+调用 run_auto_compact(PreTurn)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="353" width="390" height="60" as="geometry"/></mxCell>
+        <mxCell id="turn_main_19" value="失败：记录 input，发 Error 事件
+中断返回 Err / 其余返回 Ok(None)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1040" y="358" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="turn_main_20" value="收集依赖 &amp; 捕获首步上下文 (L320–378)
+collect_explicit_plugin_ids · required_mcp_servers_for_input
+capture_step_context_with_required_mcp_servers → first_step_context" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="110" y="430" width="480" height="56" as="geometry"/></mxCell>
+        <mxCell id="turn_main_21" value="并发初始化 &amp; 构建注入 (L380–473)
+tokio::join!(record_context_updates, turn_diff_display_roots)
+build_skills_and_plugins · session_start_hooks · Guardian finalize" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#4C1D95;fontSize=11;" vertex="1" parent="1"><mxGeometry x="110" y="504" width="480" height="56" as="geometry"/></mxCell>
+        <mxCell id="turn_main_22" value="Hooks 检查 &amp; 预热 (L474–543)
+run_hooks_and_record_input_entries(TurnStart)
+预热 shell snapshot · 写入 injection_items · async_compaction(PreTurn)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="110" y="572" width="480" height="48" as="geometry"/></mxCell>
+        <mxCell id="turn_main_23" value="若返回 None 或 Hook 阻止
+→ 返回 Ok(None)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="640" y="508" width="250" height="46" as="geometry"/></mxCell>
+        <mxCell id="turn_main_24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_13" target="turn_main_14"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_25" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_14" target="turn_main_15"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_26" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_14" target="turn_main_16"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_16" target="turn_main_17"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_28" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.4;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_17" target="turn_main_18"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_29" value="成功" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.4;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_18" target="turn_main_20"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="755" y="458"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_30" value="失败" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_18" target="turn_main_19"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_31" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_17" target="turn_main_20"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_20" target="turn_main_21"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_33" value="拦截/取消" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="turn_main_21" target="turn_main_23"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_34" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_21" target="turn_main_22"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_35" value="拉取 Steered Pending Input (L577–604)
+若 can_drain_pending_input 且预算允许 → get_pending_input
+run_hooks_and_record_input_entries(SteeredUserInput)
+记录 RecordedTurnInput · rollout_budget reminder" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="130" y="695" width="440" height="68" as="geometry"/></mxCell>
+        <mxCell id="turn_main_36" value="捕获本步 StepContext (L614–651)
+无 pending_input：复用 next_step_context 或重新捕获
+有 pending_input：补全 MCP/Plugin 依赖后重新捕获" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="130" y="785" width="440" height="60" as="geometry"/></mxCell>
+        <mxCell id="turn_main_37" value="采样前准备 (L652–681)
+time_reminder · record_step_world_state_if_changed
+validate_required_skills · record_reasoning_effort_override
+clone_history()" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="130" y="865" width="440" height="66" as="geometry"/></mxCell>
+        <mxCell id="turn_main_38" value="run_sampling_request(...)  (L683–695)
+（详见第 2 页：重试循环 + 流式事件 + 并行工具）
+→ work.accept_response(has_final_answer)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="130" y="955" width="440" height="62" as="geometry"/></mxCell>
+        <mxCell id="turn_main_39" value="match sampling_request_result
+(L703–1090)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="215" y="1042" width="270" height="66" as="geometry"/></mxCell>
+        <mxCell id="turn_main_40" value="Ok 处理 (L704–758)
+更新 completion_hooks · accept_mailbox_delivery
+can_drain_pending_input = true
+drain_async_hook_results(false)
+若 next.should_retry → continue
+若 next.is_finished → completion_hooks.finish()
+收集 has_pending_input 与 token_status" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="80" y="1135" width="360" height="106" as="geometry"/></mxCell>
+        <mxCell id="turn_main_41" value="async_compaction::maybe_start
+(MidTurn / PostTurn) (L760–773)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="1262" width="360" height="44" as="geometry"/></mxCell>
+        <mxCell id="turn_main_42" value="should_roll_over?
+(auto_compact &amp;&amp; follow_up
+&amp;&amp; 超限/有候选/主动换窗)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="485" y="1146" width="230" height="84" as="geometry"/></mxCell>
+        <mxCell id="turn_main_43" value="run_auto_compact(MidTurn) (L829–870)
+成功且未被 hook 拦截 → continue
+失败 → 发 Error 退出" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="460" y="1255" width="280" height="56" as="geometry"/></mxCell>
+        <mxCell id="turn_main_44" value="needs_follow_up?
+(model_needs_follow_up
+|| has_pending_input)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="775" y="1146" width="210" height="84" as="geometry"/></mxCell>
+        <mxCell id="turn_main_45" value="completion_hooks.run_stop() (L873–929)
+检查 work.after_stop_hook()
+· 若 should_block 且有 prompt → 注入 prompt,
+  stop_hook_active=true, continue
+· 若 should_stop → break
+· run_after_agent() (阻止则返回 Ok(None))" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#4C1D95;fontSize=11;" vertex="1" parent="1"><mxGeometry x="740" y="1260" width="320" height="96" as="geometry"/></mxCell>
+        <mxCell id="turn_main_46" value="可选 Post-Turn 压缩 (L932–984)
+auto_summarization_enabled &amp;&amp; 达到阈值
+→ run_auto_compact(PostTurn)
+失败仅 warn，保留已完成回答" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="740" y="1378" width="320" height="66" as="geometry"/></mxCell>
+        <mxCell id="turn_main_47" value="退出循环，返回 Ok(last_agent_message)
+(L1093)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#065F46;strokeColor=#064E3B;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1120" y="1384" width="310" height="52" as="geometry"/></mxCell>
+        <mxCell id="turn_main_48" value="Err(ContextWindowExceeded) — Guardian (L988–1018)
+仅重试一次：run_auto_compact(MidTurn)
+can_drain_pending_input = false → continue" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1060" y="870" width="380" height="62" as="geometry"/></mxCell>
+        <mxCell id="turn_main_49" value="Err(Interrupted) (L1019–1021)
+直接返回 Err(err)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1060" y="962" width="380" height="44" as="geometry"/></mxCell>
+        <mxCell id="turn_main_50" value="Err(InvalidImageRequest) (L1022–1045)
+记录错误 · 发 EventMsg::Error → break" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1060" y="1022" width="380" height="44" as="geometry"/></mxCell>
+        <mxCell id="turn_main_51" value="Err(e) 其余错误 (L1046–1089)
+work.on_error(e) (可 Break 重试或 finish)
+处理 Misalignment / 被拒音频 ID
+发 EventMsg::Error → break" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1060" y="1084" width="380" height="68" as="geometry"/></mxCell>
+        <mxCell id="turn_main_52" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_22" target="turn_main_35"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_53" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_35" target="turn_main_36"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_54" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_36" target="turn_main_37"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_55" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_37" target="turn_main_38"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_56" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_38" target="turn_main_39"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_57" value="Ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.4;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="turn_main_39" target="turn_main_40"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_58" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_40" target="turn_main_41"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_59" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_41" target="turn_main_42"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="460" y="1284"/><mxPoint x="460" y="1188"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_60" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.4;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_42" target="turn_main_43"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_61" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_42" target="turn_main_44"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_62" value="否（准备结束）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.4;fontSize=10.5;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_44" target="turn_main_45"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_63" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_45" target="turn_main_46"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_64" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#065F46;strokeWidth=1.4;fontSize=10.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_46" target="turn_main_47"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_65" value="是：continue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.4;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="turn_main_44" target="turn_main_35"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="880" y="729"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_66" value="压缩成功：continue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.4;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="turn_main_43" target="turn_main_35"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="600" y="1340"/><mxPoint x="65" y="1340"/><mxPoint x="65" y="729"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_67" value="continue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.4;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="turn_main_48" target="turn_main_35"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1250" y="705"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_68" value="block+prompt: continue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.4;fontSize=10.5;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;exitX=0.92;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="turn_main_45" target="turn_main_35"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1035" y="1235"/><mxPoint x="1035" y="675"/><mxPoint x="350" y="675"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_69" value="Guardian 超窗" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=1.4;fontSize=10.5;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_39" target="turn_main_48"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="985" y="1075"/><mxPoint x="985" y="901"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_70" value="Interrupted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_39" target="turn_main_49"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1005" y="1075"/><mxPoint x="1005" y="984"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_71" value="InvalidImage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="turn_main_39" target="turn_main_50"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1020" y="1075"/><mxPoint x="1020" y="1044"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_72" value="其他 Err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="turn_main_39" target="turn_main_51"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="turn_main_73" value="break" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="turn_main_50" target="turn_main_47"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1458" y="1044"/><mxPoint x="1458" y="1410"/></Array></mxGeometry></mxCell>
+        <mxCell id="turn_main_74" value="break" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="turn_main_51" target="turn_main_47"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1458" y="1118"/><mxPoint x="1458" y="1410"/></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="sampling_detail" name="2. run_sampling_request &amp; 流式事件循环">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1220" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="sampling_detail_2" value="run_sampling_request 与 try_run_sampling_request 流程图" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="960" height="32" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_3" value="对应 turn.rs L2100–L4029：外层负责 Prompt 构建与流重试/抢占；内层负责打开流、tokio::select! 消费 ResponseEvent、并行执行工具与 Token 结算。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11.5;fontColor=#475569;" vertex="1" parent="1"><mxGeometry x="40" y="52" width="1180" height="24" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_4" value="外层：run_sampling_request 重试循环 (L2100–L2300)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="40" y="95" width="620" height="1060" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_5" value="内层：try_run_sampling_request 流式事件循环 (L3090–L4029)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F0F9FF;strokeColor=#60A5FA;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="700" y="95" width="780" height="1060" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_6" value="初始化采样环境 (L2110–2144)
+· watch_user_input (监听 preempt)
+· ToolCallRuntime::new
+· code_mode_service.start_turn_worker
+· record_registration_metrics · max_retries" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="120" y="135" width="450" height="86" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_7" value="构建单次请求 (L2145–2214)
+· history.for_prompt() + executed_tool_calls
+· build_prompt() + responses_metadata
+· 若为 Guardian → prepare_guardian_prompt()
+· 收集 submitted_audio / pending_audio" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="120" y="250" width="450" height="86" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_8" value="调用 try_run_sampling_request(...) (L2215–2231)
+（见右侧内层流程图）" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="140" y="368" width="410" height="58" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_9" value="结果判断" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="245" y="456" width="200" height="62" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_10" value="返回 Ok((output, notify_messages))" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#065F46;strokeColor=#064E3B;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="195" y="558" width="300" height="46" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_11" value="终态错误直接返回 Err (L2239–2269)
+· ContextWindowExceeded (标记 token full)
+· UsageLimitReached (更新 rate_limits)
+· Fatal / is_terminal_sampling_outcome
+· 被拒音频文件 (记录 RejectedAudioFileIds)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;fontSize=11;" vertex="1" parent="1"><mxGeometry x="105" y="646" width="480" height="92" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_12" value="handle_response_stream_error(...) (L2270–2284)
+（可被 preempt / cancellation_token 取消）" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="120" y="770" width="450" height="58" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_13" value="preempt 已触发 或
+mailbox 抢占且可恢复？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="215" y="858" width="260" height="72" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_14" value="返回 Ok(SamplingRequestResult {
+  needs_follow_up: true,
+  mailbox_preempted,
+})" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#065F46;strokeColor=#064E3B;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="155" y="965" width="380" height="64" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_15" value="retry?? · record_sampling_retry()
+回到 loop 重试" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="180" y="1062" width="330" height="48" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_6" target="sampling_detail_7"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_7" target="sampling_detail_8"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_8" target="sampling_detail_9"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_19" value="Ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#065F46;strokeWidth=1.4;fontSize=10.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_9" target="sampling_detail_10"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_20" value="终态 Err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_9" target="sampling_detail_11"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="345" y="535"/><mxPoint x="85" y="535"/><mxPoint x="85" y="692"/></Array></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_21" value="可重试 Err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=1.4;fontSize=10.5;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_9" target="sampling_detail_12"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="595" y="487"/><mxPoint x="595" y="799"/></Array></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_12" target="sampling_detail_13"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_23" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#065F46;strokeWidth=1.4;fontSize=10.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_13" target="sampling_detail_14"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_24" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_13" target="sampling_detail_15"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_25" value="重试" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.4;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="sampling_detail_15" target="sampling_detail_7"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="70" y="1086"/><mxPoint x="70" y="293"/></Array></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_26" value="打开模型响应流 (L3160–3211)
+· 注册 SamplingInterrupt (若启用)
+· client_session.open_model_response()
+· 初始化 in_flight: FuturesOrdered
+· 初始化 AssistantMessageStreamParsers / PlanModeStreamState" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="740" y="135" width="700" height="86" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_27" value="loop: tokio::select! (L3249–3335)
+· tool_cancellation (中断/停止工具)
+· in_flight.next() (停止期收集已完成工具)
+· resampling.next(&amp;mut stream) (接收 SSE/WS 事件)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="760" y="250" width="660" height="74" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_28" value="response_completed 且
+resampling 队列为空？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11;" vertex="1" parent="1"><mxGeometry x="970" y="348" width="240" height="68" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_29" value="Created
+记录 response_id
+&amp; ParentResponse" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="725" y="452" width="165" height="68" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_30" value="OutputItemAdded
+建 diff consumer
+发 ItemStarted" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="905" y="452" width="165" height="68" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_31" value="OutputText / Reasoning
+/ ToolCallInput Delta
+解析并流式推前端" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="1085" y="452" width="195" height="68" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_32" value="RateLimits / ModelsEtag
+GuardianAssessment /
+SafetyBuffering 等" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="1295" y="452" width="170" height="68" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_33" value="OutputItemDone (L3409–3588)
+· 结束 diff consumer &amp; flush 文本
+· plan_mode → handle_assistant_item_done_in_plan_mode()
+· 普通模式 → handle_output_item_done()
+   ├─ 工具 future push_back 到 in_flight
+   ├─ 记录 last_agent_message
+   └─ 累加 needs_follow_up
+· 若需 mailbox 抢占 → 中断流并置 draining_for_mailbox=true" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#4C1D95;fontSize=11;" vertex="1" parent="1"><mxGeometry x="740" y="560" width="700" height="134" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_34" value="Completed (L3741–3828)
+· resampling.finish_response(end_turn)
+· flush_assistant_text_segments_all
+· record_token_usage_info &amp; 计费
+· 若返回 retry_prompt → 重开流 continue
+· 若 end_turn == Some(false) → needs_follow_up = true" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11;" vertex="1" parent="1"><mxGeometry x="740" y="725" width="700" height="108" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_35" value="流结束后清理 (L3978–4000)
+注销 SamplingInterrupt · 必要时发送 Cancel
+drop(stream) · flush 文本解析器 · 保存 unfinished_plan_id" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11.5;" vertex="1" parent="1"><mxGeometry x="760" y="868" width="660" height="60" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_36" value="若 in_flight / completed_tools 非空 → drain_in_flight() (L4001–4013)
+等待所有并行工具执行完毕，并把输出写入会话历史" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="760" y="954" width="660" height="58" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_37" value="若 should_emit_token_count → send_token_count_event()
+取消检查 → response_work.finish() → 返回 outcome (L4015–4028)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#065F46;strokeColor=#064E3B;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="760" y="1040" width="660" height="60" as="geometry"/></mxCell>
+        <mxCell id="sampling_detail_38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_26" target="sampling_detail_27"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_39" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_27" target="sampling_detail_28"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_40" value="是（结束循环）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#065F46;strokeWidth=1.4;fontSize=10.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_28" target="sampling_detail_35"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1470" y="382"/><mxPoint x="1470" y="898"/></Array></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_41" value="否：分发事件" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;exitX=0.2;exitY=1.0;exitDx=0;exitDy=0;" edge="1" parent="1" source="sampling_detail_28" target="sampling_detail_29"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_42" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;exitX=0.4;exitY=1.0;exitDx=0;exitDy=0;" edge="1" parent="1" source="sampling_detail_28" target="sampling_detail_30"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_43" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;exitX=0.6;exitY=1.0;exitDx=0;exitDy=0;" edge="1" parent="1" source="sampling_detail_28" target="sampling_detail_31"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;exitX=0.8;exitY=1.0;exitDx=0;exitDy=0;" edge="1" parent="1" source="sampling_detail_28" target="sampling_detail_32"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.4;fontSize=10.5;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="sampling_detail_30" target="sampling_detail_33"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_46" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.4;fontSize=10.5;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="sampling_detail_31" target="sampling_detail_33"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_47" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_33" target="sampling_detail_34"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_48" value="下一事件 / retry_prompt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.4;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="sampling_detail_34" target="sampling_detail_27"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="715" y="779"/><mxPoint x="715" y="287"/></Array></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_49" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_35" target="sampling_detail_36"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_50" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.4;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sampling_detail_36" target="sampling_detail_37"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="sampling_detail_51" value="调用" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.8;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=5 3;" edge="1" parent="1" source="sampling_detail_8" target="sampling_detail_26"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="680" y="397"/><mxPoint x="680" y="178"/></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
