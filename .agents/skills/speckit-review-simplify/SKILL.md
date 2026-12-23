@@ -1,0 +1,1 @@
+../../../.specify/extensions/review/.specify-dev/agent-commands/agy/speckit-review-simplify/SKILL.md
