@@ -1,59 +1,50 @@
-# mini_agent：通用 Agent Demo（阶段性形态）
+# mini_agent：通用 Agent Demo（跨平台演进形态）
 
-一个**最小但通用**的 Agent 实现：核心只有一条 agent loop 主干，工具来自插件目录，领域数据来自 `data/` 目录。用来对照理解 codex 的分层与运行骨架，而不是复刻 codex 的工程化机制。
+一个**最小但通用**的 Agent 实现：核心只有一条 agent loop 主干，基础工具内置于 Rust，外部工具可从插件目录按需扩展，领域数据来自 `data/` 目录，并提供极薄的 Python SDK 雏形。项目用于对照理解 codex 的分层与运行骨架，而非复刻 codex 的全部工程化机制。
 
-> **当前 demo 状态是暂时的**，它是演进路线的**阶段 0**，不是最终形态。刻意只做骨架，是为了先把「输入 → 模型决策 → 调工具 → 回填 → 再决策 → 输出」这条主干吃透；随着语言与源码学习推进，会按「后期发展方向」逐层加厚，但骨架不推倒重来。
+> **当前仍处在早期演进阶段**：先把「输入 → 模型决策 → 调工具 → 回填 → 再决策 → 输出」这条主干打扎实，并补齐 **Linux + Windows 双平台适配**、**`--json` 结构化契约**、**离线单元测试**与 **Python SDK 雏形**；后续按「后期发展方向」逐层加厚，骨架不推倒重来。
 
-- **工具通用**：加工具 = 在 `tools/plugins/` 下加一个目录，不改任何核心代码。
-- **数据通用**：核心与插件里都没有硬编码领域数据，换领域只改 `data/*.json`。
-- **骨架对齐**：`docs/agent-loop-simple.drawio` 的 7 个节点（见「核心循环」）。
-- **语言对标 codex**：Rust 写核心主体、Python 写插件脚本、JSON 管数据与契约（见「语言分工」）。
+- **基础工具内置 Rust**：`echo`、`lookup` 已迁入 `src/tools/builtins/`，零 Python 依赖、零子进程开销，Linux 与 Windows 行为完全一致。
+- **插件扩展保留**：`tools/plugins/` 仍保留作为可选外部 Python 插件目录（目录为空时不探测 Python，新增插件无需改核心代码）。
+- **数据通用**：核心与插件均不硬编码领域数据，换领域只改 `data/*.json`。
+- **骨架对齐**：整体分层见 [docs/diagrams/project-architecture.drawio](docs/diagrams/project-architecture.drawio)，目录结构见 [docs/diagrams/directory-hierarchy.drawio](docs/diagrams/directory-hierarchy.drawio)，主循环对齐 [docs/diagrams/agent-loop-simple.drawio](docs/diagrams/agent-loop-simple.drawio) 的 7 个节点。
+- **契约先行**：CLI 支持 `--json` 模式（过程日志走 `stderr`，最终结果走 `stdout`），支撑 `sdk/python/` 薄客户端调用。
 
-环境：`rustc/cargo`（实测 1.95）、`python3`（仅标准库，插件用）、`~/.cargo` 离线 crate 缓存；后端为任意 OpenAI 兼容的 Chat Completions API，默认本地 Ollama `qwen3:4b-instruct`。原 Python 版已备份至 `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-minimal-architecture/archive/mini_agent_py_v0/`。
-
----
-
-## 语言分工（对标 codex 的多语言使用场景）
-
-参照 `docs/codex-language-analysis.md`，codex 的分工是「Rust 造产品主体，Python 做脚本/SDK，JSON/TOML 管数据与配置」。本 demo 只做**语言替换、不新增模块**，把同样的分工映射到现有 3 类文件：
-
-| 职责 | codex 语言场景 | mini_agent 语言 | 文件 |
-|---|---|---|---|
-| 入口 / 配置 / 契约 / 客户端 / 大脑循环 / 工具装配 | Rust 主体（`codex-rs/`） | **Rust** | `src/*.rs`、`Cargo.toml` |
-| 工具菜单与做法（运行时加载的脚本） | Python skills 示例脚本 / SDK | **Python**（仅标准库） | `tools/plugins/*/{spec.py,handler.py}` |
-| 领域数据与工具契约 | JSON 数据 / JSON-RPC | **JSON** | `data/*.json`、子进程 stdin/stdout |
-
-Rust 核心与 Python 插件通过**子进程 + JSON** 通信（边界与 codex 的跨语言契约一致）：`spec.py` 打印菜单 JSON，`handler.py` 从 stdin 读参数 JSON、打印回执字符串。核心不 import 任何 Python 模块，插件也不 import 核心——双方只认 JSON 契约。
-
-> **注意**：本次仅替换语言，行为与目录职责与 Python 版完全等价；TOML 配置、TypeScript 类型、C 沙箱、SQL 持久化等仍是后期方向，未引入。
+运行环境：`rustc/cargo`（实测 1.95，`ureq` + `serde` + `serde_json` 离线缓存，无 C 依赖）；内置工具不依赖 Python，Python SDK 需 Python `>= 3.10`（纯标准库），可选外部插件需 Python `>= 3.8`（纯标准库）；模型后端为任意 OpenAI 兼容的 Chat Completions API（默认本地 Ollama：`qwen3:4b-instruct`，Linux / Windows 一致）。
 
 ---
 
 ## 快速开始
 
-在 **`mini_agent/` 目录**下执行：
+在 **`mini_agent/` 目录**下执行（Linux / Windows 通用）：
 
 ```bash
-cd /home/guojifang/Documents/experiment/mini_agent
-
+# 查看已加载工具（不连模型）
 cargo run --offline -- --list-tools
+cargo run --offline -- --list-tools --json
+
+# 向本地模型提问
 cargo run --offline -- "激光切割机和工业相机的库存分别是多少？单价各是多少？"
+
+# 通过 Python SDK 雏形调用（Linux 若无 python 请改用 python3）
+python sdk/python/examples/quickstart.py --list-tools
 ```
 
-`--list-tools` 输出示例：
+`--list-tools` 输出示例（Windows 下路径分隔符已统一）：
 
-```
+```text
 模型：qwen3:4b-instruct @ http://127.0.0.1:11434/v1
-插件目录：.../mini_agent/tools/plugins
+数据目录：E:\AGENT\mini_agent\data
+插件目录：E:\AGENT\mini_agent\tools\plugins
 已加载工具：echo, lookup
   - echo: 原样回显传入的文本。用于验证工具调用链路是否通畅。
-  - lookup: ... 当前可用数据表：inventory。下表列出每张表里的记录名 ...
-- inventory：激光切割机、工业相机、伺服电机
+  - lookup: 按名称查询数据表中的记录。数据表来自 data/ 目录下的 JSON 文件（文件名即表名）。当前可用数据表：inventory。下表列出每张表里的记录名，name 参数必须与记录名逐字一致（保持原样，不要翻译成英文）：
+- inventory：伺服电机、工业相机、激光切割机
 ```
 
 提问输出示例：
 
-```
+```text
 [第 1 圈] 组装请求 → 调模型 (history 1 条, 菜单 2 个)
 [第 1 圈] 点单 ToolCall: lookup({"name":"激光切割机","table":"inventory"})
 [第 1 圈] 回执 ToolOutput: 库存=12；单价(万)=28.5；仓库=A
@@ -68,193 +59,185 @@ cargo run --offline -- "激光切割机和工业相机的库存分别是多少�
 
 ---
 
-## Cargo 常用命令
+## 架构与目录分层
 
-均在本目录（`mini_agent/`）下执行。本项目依赖已缓存于 `~/.cargo/registry`，**统一加 `--offline` 断网即可编译**。
+### 语言分工（对标 codex）
 
-| 命令 | 作用 |
-|---|---|
-| `cargo build --offline` | 编译 debug 版，产物 `target/debug/mini_agent` |
-| `cargo build --offline --release` | 编译 release 版（优化、体积更小），产物 `target/release/mini_agent` |
-| `cargo check --offline` | 只做类型检查，不生成二进制，最快 |
-| `cargo run --offline -- <参数>` | 编译并运行；**`--` 之后的参数才传给程序**（如 `cargo run --offline -- --list-tools`） |
-| `cargo test --offline` | 运行单元测试（当前阶段 0 尚未写测试，会显示 `0 passed`） |
-| `cargo clippy --offline` | Rust 静态检查（lint），发现常见写法问题 |
-| `cargo fmt` | 按 rustfmt 规范格式化 `src/*.rs` |
-| `cargo fmt --check` | 只检查格式是否符合规范，不改动文件 |
-| `cargo tree --offline` | 查看依赖树（本项目仅 `ureq` / `serde` / `serde_json` 及其传递依赖） |
-| `cargo metadata --offline --no-deps --format-version 1` | 输出包元数据 JSON（脚本化读取包名/版本/目标） |
-| `cargo clean` | 删除 `target/` 构建产物，下次从零重编 |
-| `cargo --version` / `rustc --version` | 查看工具链版本 |
+参照 [docs/reports/codex-language-analysis.md](docs/reports/codex-language-analysis.md)，codex 的分工是「Rust 造产品主体与内置工具，Python/TS 做对外 SDK 与扩展脚本，JSON/TOML 管数据与契约」。本项目已对齐这一核心分工：
 
-直接运行已编译的二进制（跳过 cargo 启动开销）：
+| 职责 | codex 语言场景 | mini_agent 语言 | 文件 |
+|---|---|---|---|
+| 入口 / 配置 / 契约 / 客户端 / 大脑循环 / 工具登记表 | Rust 主体（`codex-rs/`） | **Rust** | `src/*.rs`、`src/tools/{mod,registry,loader,python}.rs`、`Cargo.toml` |
+| 基础高频工具（`echo`、`lookup`） | Rust 内置 handlers | **Rust** | `src/tools/builtins/*.rs` |
+| 可选外部工具插件（运行时加载脚本） | Python skills 示例脚本 | **Python**（仅标准库） | `tools/plugins/<插件名>/{spec.py,handler.py}` |
+| 对外 Python SDK（雏形） | `sdk/python/`（`openai-codex`） | **Python**（仅标准库） | `sdk/python/` |
+| 领域数据与跨语言契约 | JSON 数据 / JSON-RPC | **JSON** | `data/*.json`、CLI `--json`、插件 stdin/stdout |
 
-```bash
-./target/debug/mini_agent --list-tools
-./target/release/mini_agent "激光切割机的库存是多少？"
-```
+两条跨语言边界保持彻底解耦：
 
-几个本项目特有的注意点：
+1. **SDK → Rust 核心**：`sdk/python/` 通过子进程调用 `mini_agent --json`（`shell=False`），过程日志走 `stderr`，最终 `TurnResult` / `ListToolsResult` 以纯 UTF-8 JSON 输出到 `stdout`。
+2. **Rust 核心 → 可选外部 Python 插件**：仅当 `tools/plugins/` 非空时，`src/tools/python.rs` 才跨平台探测 Python（优先 `AGENT_PYTHON` / 随包 `runtime/python/`，Windows 探测 `python` → `py -3` → `python3`，Linux 探测 `python3` → `python`，探活校验 `>= 3.8` 并归一化为 `sys.executable`，强制注入 `PYTHONUTF8=1` 避免中文乱码）。
 
-- **`--` 不能省**：`cargo run --offline --list-tools` 会把 `--list-tools` 当成 cargo 自己的参数而报错；正确写法是 `cargo run --offline -- --list-tools`。
-- **移动目录后要触发重编译**：`src/config.rs` 用 `env!("CARGO_MANIFEST_DIR")` 在**编译期**固化插件/数据目录路径。若整个文件夹被移动，`cargo build` 可能因源码未变而沿用旧路径，此时先 `touch src/main.rs` 再 `cargo build --offline` 刷新该常量（否则会报「已加载工具：（无）」）。
-- **换后端可用环境变量**，不必改代码或重新编译：`AGENT_BASE_URL=... AGENT_MODEL=... cargo run --offline -- "你好"`。
+### 目录结构与分层
 
----
-
-## 命令行与配置
-
-CLI 参数：
-
-| 参数                             | 作用                                    |
-| -------------------------------- | --------------------------------------- |
-| `question`（位置参数，可多段） | 要问的问题；省略时可用 `--list-tools` |
-| `--model`                      | 覆盖模型名                              |
-| `--instructions`               | 覆盖系统指令（`base_instructions`）   |
-| `--list-tools`                 | 打印已加载工具及其描述后退出，不连模型  |
-
-环境变量（`src/config.rs::Config::default()` 读取）：
-
-| 变量                   | 默认值                        | 作用                                |
-| ---------------------- | ----------------------------- | ----------------------------------- |
-| `AGENT_BASE_URL`     | `http://127.0.0.1:11434/v1` | 模型端点，发 `/chat/completions`  |
-| `AGENT_MODEL`        | `qwen3:4b-instruct`         | 模型名（`--model` 优先）          |
-| `AGENT_TIMEOUT`      | `120`                       | 请求超时秒数                        |
-| `AGENT_INSTRUCTIONS` | 通用中文助理                  | 系统指令（`--instructions` 优先） |
-| `AGENT_PLUGIN_DIR`   | `mini_agent/tools/plugins`  | 插件目录                            |
-| `AGENT_DATA_DIR`     | `mini_agent/data`           | 领域数据目录（随包自包含）          |
-
-换后端示例：
-
-```bash
-AGENT_BASE_URL=http://localhost:8000/v1 AGENT_MODEL=my-model cargo run --offline -- "你好"
-```
-
----
-
-## 目录结构与分层
-
-```
+```text
 mini_agent/
-├── Cargo.toml / Cargo.lock   Rust 包清单（ureq + serde + serde_json，离线可编译）
-├── README.md                 本文档
-├── src/                      【Rust 核心主体，对标 codex-rs/】
-│   ├── main.rs               入口层：解析参数 → 装配依赖 → run_turn（对应 cli/src/main.rs）
-│   ├── config.rs             配置层：模型、目录、系统指令（对应 config crate）
-│   ├── protocol.rs           契约层：ToolSpec / ToolCall / ToolOutput / Prompt + Display
-│   ├── client.rs             客户端层：Prompt → 请求 → 响应（对应 core/src/client.rs）
-│   ├── prompt.rs             大脑层：build_prompt 组装请求
-│   ├── loop_.rs              大脑层：run_turn 主循环（对应 session/turn.rs）
+├── Cargo.toml / Cargo.lock      Rust 包清单（ureq + serde + serde_json，离线可编译）
+├── .gitattributes               跨平台行尾规范（仓库统一存 LF）
+├── README.md                    本文档
+├── src/                         【Rust 核心主体，对标 codex-rs/】
+│   ├── lib.rs                   库入口：核心逻辑与 CLI 解耦
+│   ├── main.rs                  入口层：解析参数 → 装配依赖 → 输出文本或 --json
+│   ├── config.rs                配置层：跨平台目录定位与环境变量
+│   ├── protocol.rs              契约层：ToolSpec / ToolCall / ToolOutput / Prompt / TurnResult / ListToolsResult
+│   ├── client.rs                客户端层：Prompt → HTTP 请求 → 响应
+│   ├── prompt.rs                大脑层：build_prompt 组装请求
+│   ├── loop_.rs                 大脑层：run_turn_detailed 主循环（支持 stderr 日志分离）
 │   └── tools/
 │       ├── mod.rs
-│       ├── loader.rs         插件发现与装配（对应 spec_plan.rs + core-plugins）
-│       └── registry.rs       ToolRegistry：specs() 给菜单、dispatch() 执行点单
+│       ├── builtins/            【Rust 内置基础工具】
+│       │   ├── mod.rs           BuiltinTool trait 与 default_builtins()
+│       │   ├── echo.rs          echo 工具（含单测）
+│       │   └── table_lookup.rs  通用查表工具（含单测与路径穿越校验）
+│       ├── python.rs            跨平台 Python 解释器探测与 UTF-8 命令构造
+│       ├── loader.rs            可选外部 Python 插件发现与加载
+│       └── registry.rs          ToolRegistry：内置 + 插件双源装配与 dispatch
 ├── data/
-│   └── inventory.json        简单测试数据：文件名即数据表名
-└── tools/plugins/            【Python 脚本插件，对标 codex 的 Python skills 脚本】
-    ├── echo/                 spec.py（菜单）+ handler.py（做法）：链路自检
-    └── table_lookup/         spec.py + handler.py：通用查表，零领域数据
+│   └── inventory.json           简单测试数据：文件名即数据表名
+├── tools/plugins/               【可选外部 Python 插件目录，默认为空】
+│   └── README.md                插件说明与契约
+├── sdk/python/                  【极薄跨平台 Python SDK 雏形，对标 codex sdk/python】
+│   ├── pyproject.toml
+│   ├── README.md
+│   ├── src/mini_agent_sdk/      client.py / models.py / runtime.py / __init__.py
+│   ├── examples/quickstart.py
+│   └── tests/test_sdk.py
+└── docs/                        【按类型分类的文档与架构图】
+    ├── diagrams/                架构与流程图（.drawio）
+    │   ├── project-architecture.drawio
+    │   ├── directory-hierarchy.drawio
+    │   ├── agent-loop-simple.drawio
+    │   └── turn_flow.drawio
+    ├── reports/                 调研与分析报告（.md）
+    │   └── *.md
+    ├── guides/                  命令与操作手册（.md）
+    │   └── dev-tools-commands.md
+    └── slides/                  演示文稿（.pptx）
+        └── mini_agent_roadmap.pptx
 ```
 
-分层原则：每层只做一件事，**换模型只动客户端层，加工具只动插件目录，换领域只动 `data/`**。
+分层原则：每层只做一件事，**换模型只动客户端层，加基础工具进 `src/tools/builtins/`，加外部脚本工具进 `tools/plugins/`，换领域只动 `data/`**。
 
-`data/` 放在包内是为让 demo 自包含（拷走 `mini_agent/` 整个目录即可运行）；它仍是与代码分离的纯 JSON 数据，`AGENT_DATA_DIR` 可随时指向别处。
+> **维护规则**：每次调整目录或文件层级（新增、移动、删除目录或模块）时，必须同步更新 [docs/diagrams/project-architecture.drawio](docs/diagrams/project-architecture.drawio)、[docs/diagrams/directory-hierarchy.drawio](docs/diagrams/directory-hierarchy.drawio) 以及本节目录树，保持图、文、代码一致。
 
----
-
-## 核心循环：对齐 `agent-loop-simple.drawio`
+### 核心循环（对齐 `agent-loop-simple.drawio`）
 
 `src/loop_.rs` 的注释里逐节点标了图上的 id：
 
-| 图节点          | 代码                                           | 做什么                                         |
-| --------------- | ---------------------------------------------- | ---------------------------------------------- |
-| `al_start`    | `run_turn()` 开头 `history = [用户问题]`   | 收到输入，初始化 history                       |
-| `al_build`    | `src/prompt.rs::build_prompt()`              | history + 菜单(ToolSpec) → Prompt             |
-| `al_model`    | `src/client.rs::ModelClient::stream()`       | 请求模型，消费响应                             |
-| `al_decision` | `src/loop_.rs::parse_tool_calls()`           | 响应里有工具调用吗                             |
-| `al_exec`     | `src/tools/registry.rs::dispatch()`          | 点单 → 执行 → 回执（ToolCall → ToolOutput） |
-| `al_append`   | `src/loop_.rs` `history.push(tool 回执)`     | 回填历史 → 再转一圈                           |
-| `al_end`      | `src/loop_.rs` `return reply["content"]`     | 无点单 → 返回最终答案                         |
+| 图节点 | 代码 | 做什么 |
+|---|---|---|
+| `al_start` | `run_turn_detailed()` 开头 `history = [用户问题]` | 收到输入，初始化 history |
+| `al_build` | `src/prompt.rs::build_prompt()` | history + 菜单（`ToolSpec`）→ `Prompt` |
+| `al_model` | `src/client.rs::ModelClient::stream()` | 请求模型，消费响应 |
+| `al_decision` | `src/loop_.rs::parse_tool_calls()` | 响应里有工具调用吗 |
+| `al_exec` | `src/tools/registry.rs::dispatch()` | 点单 → 执行 → 回执（`ToolCall` → `ToolOutput`） |
+| `al_append` | `src/loop_.rs` `history.push(tool 回执)` | 回填历史 → 再转一圈 |
+| `al_end` | `src/loop_.rs` 返回 `TurnResult` | 无点单 → 返回最终答案 |
 
-一句话直觉：**工具执行完不等于任务结束**，回执必须先回填 history 再送模型看一次，模型才决定「继续点单」还是「给最终答案」——这就是 `loop` 循环存在的原因。
+核心类型（3 份单据 + `Prompt`）与 `--json` 输出契约（`src/protocol.rs`）：
 
-三份单据（`src/protocol.rs`，均实现 `Display` 格式化打印，对应 Python 版 `pretty()`）：
-
-| 类型           | 类比   | 关键字段                                                                      |
-| -------------- | ------ | ----------------------------------------------------------------------------- |
-| `ToolSpec`   | 菜单   | `name` / `description` / `parameters`，`to_openai()` 转 function 定义 |
-| `ToolCall`   | 点单   | `call_id` / `name` / `arguments`                                        |
-| `ToolOutput` | 回执   | `call_id` / `content`                                                     |
-| `Prompt`     | 订货单 | `input`（history）/ `tools` / `base_instructions`                       |
-
----
-
-## 加一个工具（不改核心代码）
-
-插件约定：**一个子目录 = 一个工具**，含两个 Python 脚本（仅标准库，不 import 核心）：
-
-- `spec.py` 提供 `create_tool() -> dict`，`__main__` 把菜单 JSON 打印到 stdout（对应 codex 的 `handlers/*_spec.rs`）
-- `handler.py` 提供 `handle(**kwargs) -> str`，`__main__` 从 stdin 读参数 JSON、把回执打印到 stdout（对应 `handlers/*.rs`）
-- 两者都从 `sys.argv[1]` 接收 `data` 目录（`table_lookup` 用它扫表，`echo` 可忽略）
-
-例：加一个 `now` 工具。
-
-```bash
-mkdir -p mini_agent/tools/plugins/now
-```
-
-`mini_agent/tools/plugins/now/spec.py`：
-
-```python
-import json
-
-
-def create_tool() -> dict:
-    return {
-        "name": "now",
-        "description": "获取当前日期与时间。当用户问现在几点时调用。",
-        "parameters": {"type": "object", "properties": {}},
-    }
-
-
-if __name__ == "__main__":
-    print(json.dumps(create_tool(), ensure_ascii=False))
-```
-
-`mini_agent/tools/plugins/now/handler.py`：
-
-```python
-import json
-import sys
-from datetime import datetime
-
-
-def handle(**_: object) -> str:
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-
-if __name__ == "__main__":
-    args = json.loads(sys.stdin.read() or "{}")
-    print(handle(**args), end="")
-```
-
-然后验证（不改核心代码；每次启动都会重新扫描插件目录）：
-
-```bash
-cargo run --offline -- --list-tools
-cargo run --offline -- "现在几点？"
-```
-
-细节：
-
-- 发现规则：`src/tools/loader.rs` 扫描 `AGENT_PLUGIN_DIR` 下所有子目录，跳过以 `.` 或 `_` 开头的；用 `python3 <插件>/spec.py <data_dir>` 取菜单 JSON。
-- 单个插件出错只打印 `[plugin] 跳过 <路径>：<原因>`，不影响整体启动。
-- `dispatch()` 对未知工具名、执行异常都转成 `ToolOutput` 回执给模型，不让 agent 崩掉。
-- 工具名请勿重复：目录按名字排序加载，`specs()` 里会出现两个同名菜单，实际执行的是先匹配到的 `handler`。
+| 类型 | 用途 | 关键字段 |
+|---|---|---|
+| `ToolSpec` | 菜单 | `name` / `description` / `parameters`，`to_openai()` 转 function 定义 |
+| `ToolCall` | 点单 | `call_id` / `name` / `arguments` |
+| `ToolOutput` | 回执 | `call_id` / `content` |
+| `Prompt` | 订货单 | `input`（history）/ `tools` / `base_instructions` |
+| `TurnResult` | `--json` 对话输出 | `answer` / `steps` / `model` / `tool_invocations`（含 `ToolInvocation`）/ `error` |
+| `ListToolsResult` | `--list-tools --json` 输出 | `model` / `base_url` / `data_dir` / `plugin_dir` / `tools` |
 
 ---
 
-## 换一个领域（只改数据）
+## 开发与配置参考
+
+### 常用工具命令手册
+
+Cargo 离线构建/测试/检查、Ollama 模型调试、Docker 容器与沙箱、Python / `uv` / Conda、HTTP / JSON / SSE 联调、GPU / 端口排查及 Git 跨平台协作命令，已统一沉淀至 [docs/guides/dev-tools-commands.md](docs/guides/dev-tools-commands.md)。
+
+### 命令行与配置
+
+CLI 参数：
+
+| 参数 | 作用 |
+|---|---|
+| `question`（位置参数，可多段） | 要问的问题；省略时可用 `--list-tools` |
+| `--model <名>` | 覆盖模型名 |
+| `--instructions <文本>` | 覆盖系统指令（`base_instructions`） |
+| `--data-dir <路径>` | 覆盖领域数据目录 |
+| `--plugin-dir <路径>` | 覆盖外部 Python 插件目录 |
+| `--python <路径>` | 显式指定外部插件使用的 Python 解释器 |
+| `--list-tools` | 打印已加载工具及其描述后退出，不连模型 |
+| `--json` | 机器可读输出模式：过程日志写往 `stderr`，纯 UTF-8 JSON 写往 `stdout` |
+
+环境变量：
+
+| 变量 | 默认值 | 作用 |
+|---|---|---|
+| `AGENT_BASE_URL` | `http://127.0.0.1:11434/v1` | 模型端点，发 `/chat/completions` |
+| `AGENT_MODEL` | `qwen3:4b-instruct` | 模型名（`--model` 优先；Linux / Windows 一致） |
+| `AGENT_TIMEOUT` | `120` | 请求超时秒数 |
+| `AGENT_INSTRUCTIONS` | 内置通用中文助理提示词 | 系统指令（`--instructions` 优先） |
+| `AGENT_DATA_DIR` | 自动探测 `data/` | 领域数据目录（`--data-dir` 优先） |
+| `AGENT_PLUGIN_DIR` | 自动探测 `tools/plugins/` | 外部 Python 插件目录（`--plugin-dir` 优先） |
+| `AGENT_PYTHON` | 自动探测系统或随包 Python | 外部插件 Python 解释器（`--python` 优先） |
+| `MINI_AGENT_BIN` | 自动探测构建产物或 `PATH` | 供 `sdk/python/` 覆盖 `mini_agent` 可执行文件路径 |
+
+> **目录搬迁说明**：`src/config.rs` 优先按 `AGENT_DATA_DIR` / `AGENT_PLUGIN_DIR` 环境变量查找，其次从**当前可执行文件所在目录向上最多查找两级**（覆盖分发目录与 `target/<profile>/`），最后才回退到编译期 `CARGO_MANIFEST_DIR`。把编译产物与 `data/`、`tools/plugins/` 一起拷走后，在 Linux / Windows 上均可直接运行。
+
+### Python SDK 使用说明
+
+`sdk/python/` 提供纯标准库（Python `>= 3.10`、零第三方依赖）的薄客户端，通过 `--json` 契约调用 Rust 二进制，自动适配 `mini_agent` / `mini_agent.exe`，强制 UTF-8 解码与 `shell=False`。
+
+```bash
+# 1. 构建 Rust 二进制
+cargo build --offline
+
+# 2. 运行示例（脚本内自动将 sdk/python/src 加入 sys.path）
+python sdk/python/examples/quickstart.py --list-tools
+python sdk/python/examples/quickstart.py "激光切割机的库存是多少？"
+
+# 3. 运行 SDK 单测与本地二进制集成测试
+python -m unittest discover -s sdk/python/tests -v
+```
+
+在自己的脚本中直接导入（未安装为包时需设置 `PYTHONPATH=sdk/python/src`，或参考 `quickstart.py`）：
+
+```python
+from mini_agent_sdk import MiniAgent
+
+with MiniAgent() as agent:
+    tools = agent.list_tools()
+    result = agent.run("激光切割机的库存是多少？")
+    print(result.answer)
+```
+
+详见 [sdk/python/README.md](sdk/python/README.md)。
+
+---
+
+## 扩展指南
+
+### 加一个工具
+
+有两种方式，按需求选择：
+
+1. **内置 Rust 工具（推荐用于高频基础工具）**：在 `src/tools/builtins/` 下实现 `BuiltinTool` trait，并在 `default_builtins()` 中注册；零外部运行时依赖，Linux 与 Windows 性能与行为完全一致。
+2. **外部 Python 插件（适合快速试验或领域脚本，不改核心代码）**：在 `tools/plugins/<插件名>/` 下放置 `spec.py` 与 `handler.py`（仅标准库，不 import 核心），详见 [tools/plugins/README.md](tools/plugins/README.md)：
+   - `spec.py` 把菜单 JSON 打印到 `stdout`（`argv[1]` 为 `data_dir`）；
+   - `handler.py` 从 `stdin` 读参数 JSON、把回执打印到 `stdout`；
+   - 仅当目录非空时核心才会按跨平台规则探测 Python，并强制注入 `PYTHONUTF8=1`；
+   - 若外部插件 `name` 与内置工具重名，会被跳过并输出告警到 `stderr`。
+
+### 换一个领域（只改数据）
 
 `data/` 下每个 `.json` 是一张表，**文件名即表名**，内容形如 `{记录名: {字段: 值}}`：
 
@@ -265,79 +248,64 @@ cargo run --offline -- "现在几点？"
 }
 ```
 
-换成设备台账、图书目录或任何别的领域，只要替换/新增 JSON 文件即可，`lookup` 工具的代码一个字都不用改。
-
-### 菜单即发现
-
-模型不知道磁盘上有什么，因此不能让它猜参数。`tools/plugins/table_lookup/spec.py` 的 `create_tool(data_dir)` 在**运行时扫描 `data/`**（data 目录由 Rust 核心经 `argv[1]` 传入），把可用表名和记录名直接写进工具自己的 `description`（菜单本来就发给模型），并要求 `name` 逐字一致、不要翻译。兜底：记录未命中且表很小时（记录数不超过 5），`handler.py` 回执整张表让模型自己认；表不存在时回执可用表名列表。
-
-这样「有哪些表、表里有哪些记录」这类信息属于**运行时发现的能力描述**，不是硬编码在核心里的领域数据。
+换成设备台账、图书目录或任何别的领域，只需替换或新增 JSON 文件，Rust 内置 `lookup` 工具无需改动。它会在运行时扫描 `data/`，把可用表名和记录名写入工具描述（菜单即发现）；当表较小（记录数 `<= 5`）且未命中时，会回执整张表兜底。
 
 ---
 
-## 当前阶段边界：暂时不做什么
+## 演进与排错
 
-对齐的是**骨架**，不是 codex 的机制全集。以下是**暂时不做**，不是永远不做（放宽时机见「后期发展方向」）：
+### 当前阶段边界（暂时不做）
 
-- 权限审批、沙箱、unified_exec 之类的执行边界
-- 会话持久化、多轮 thread / turn 管理、事件流、TUI
-- 流式增量渲染（请求发 `stream: False`，一次拿完整 assistant 消息）
-- 插件的工具发现通道、MCP、Skills、多 Agent
-- 循环最大圈数限制（当前是 `while True`，靠模型不再点单来结束）
-- 自动化测试与工程化配置（当前靠 `--list-tools` 与实跑验收）
+- 权限审批、沙箱、`unified_exec` 等执行边界
+- 会话持久化、多轮 `thread` / `turn` 管理、`app-server` JSON-RPC 事件流、TUI
+- 流式增量渲染（当前请求发 `stream: false`，一次获取完整 assistant 消息）
+- MCP、Skills、多 Agent
+- 循环最大圈数限制（当前为 `loop`，靠模型不再点单来结束）
+- 自动打包分发 `mini_agent` 二进制到 Python wheel（`sdk/python/` 已预留 `bin/` 路径，后续按需对齐 `openai-codex-cli-bin`）
 
-现阶段的改造请守住这个边界：新需求尽量在**插件目录**或**数据目录**解决，别往核心加通道。边界只在相应能力学到、且能给出可验收实作时才放宽。
+### 后期发展方向
 
----
+| 阶段 | 演进内容 | 对应 codex 概念 |
+|---|---|---|
+| **阶段 0（已完成）** | 最小闭环：7 节点骨架 + `data/` 外置 + Rust 核心化 | `agent-loop-simple.drawio`、`run_turn` |
+| **阶段 1 工程化底线（推进中）** | **已完成**：基础工具内置 Rust、跨平台 Linux/Windows 路径与 Python 解析、`--json` 契约、`src/lib.rs` 拆分、核心单测、`sdk/python/` 极薄雏形。<br>**待补齐**：`max_turns` 与总超时、结构化日志、错误分类与重试、`config.toml`、CI 门禁 | `config` crate、测试与 CI |
+| **阶段 2 能力扩展** | 多轮会话与 history 持久化；`SQ/EQ` 事件流；`stream: true` 流式响应；工具审批与权限边界 | `thread`/`turn`、`ResponseEvent`、`sandboxing` |
+| **阶段 3 对齐真实机制** | `app-server` JSON-RPC + 自动生成 SDK 类型；按平台打包 runtime wheel；MCP / Skills / 沙箱 | codex-rs 各 crate、`sdk/python-runtime` |
+| **阶段 4 反哺主线** | 把在 `mini_agent` 上练出的改造手法直接用到 codex 本身 | 独立改造/扩展 codex |
 
-## 后期发展方向
+### 排错
 
-最终目标是**能独立改造/扩展 codex 与 mini_agent**；mini_agent 是沿途的练手靶子，会随 `codex-languages` 的 28 单元 A 档学习路线一起长大（目前 3/28，下一步 U4）。
-
-| 阶段                          | 触发条件                                            | 演进内容                                                                                                                            | 对应 codex 概念                                                       |
-| ----------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **阶段 0（当前）**      | 已达成                                              | 最小闭环：7 节点骨架 + 插件工具 + `data/` 外置；**核心已 Rust 化、插件 Python、数据 JSON（对标 codex 语言分工）**；实跑验收          | `agent-loop-simple.drawio`、`run_turn`、`codex-rs/` 多语言格局     |
-| **阶段 1 工程化底线**   | Rust / Python 单元（U4 起 + U17b）                  | `loop` 改为最大圈数与总超时；结构化日志替代 println；错误分类与重试；单元测试覆盖 loader/registry/loop；环境变量升级为 `config.toml` | `config` crate、测试与 CI                                           |
-| **阶段 2 能力扩展**     | 协议与数据格式单元（JSON/JSONL、JSON-RPC、TS 类型） | 多轮会话与 history 持久化；事件流替代 println 日志；`stream: True` 流式响应；工具审批与权限边界；插件依赖与版本约定                 | `thread`/`turn`、`SQ`/`EQ`、`ResponseEvent`、`sandboxing` |
-| **阶段 3 对齐真实机制** | Rust / TypeScript / Bazel 单元（U17b / U19 / U22）  | 契约层加 schema 校验与显式类型；插件机制对齐 `core-plugins`/`spec_plan.rs`；MCP、Skills；引入 TS 类型 / C 沙箱 / SQL 持久化对照       | codex-rs 各 crate、Cargo/Bazel                                        |
-| **阶段 4 反哺主线**     | 终验考核                                            | 把在 mini_agent 上练出的改造手法直接用到 codex 本身                                                                                 | 独立改造/扩展 codex                                                   |
-
-演进原则（防止长歪）：
-
-1. **主干不变**：drawio 的 7 个节点是稳定骨架，逐层加厚，不推倒重来；每个阶段都能继续用「组装请求 → 调模型 → 点单 → 回执 → 回填 → 再判断」解释运行过程。
-2. **通用化底线不回退**：核心零领域数据、工具只从插件目录发现、领域数据只在 `data/` —— 这三条在任何阶段都保留。
-3. **一次一层**：每次只加厚一层，且必须配可验收实作（跑通 + 自测/实作记录），同步更新 `学习手册.md`（见文末「相关文档」）与本 README。
-4. **边界随能力放宽**：不为了「像 codex」而提前抄机制（曾把工具发现做成 5 层通道又删掉的教训见学习手册第 7 章）。
-
----
-
-## 排错
-
-| 现象                                                | 原因与处理                                                                  |
-| --------------------------------------------------- | --------------------------------------------------------------------------- |
-| `已加载工具：（无）`                              | `AGENT_PLUGIN_DIR` 指错，或插件目录名以 `_`/`.` 开头被跳过            |
-| `[plugin] 跳过 xxx：spec.py 输出不是合法 JSON`   | 插件 `spec.py` 未打印菜单 JSON，或 `create_tool()` 契约不符           |
-| 回执 `数据表不存在：xxx（当前可用表：inventory）` | 模型猜错表名；确认 `--list-tools` 打印的菜单里已列出正确表名              |
-| 回执 `本表全部记录：...`                          | 模型把记录名翻译成英文或用别名；菜单已要求逐字一致，全表回执是兜底          |
-| `请求模型失败` / 超时                             | 本地 Ollama 未启动，或改 `AGENT_BASE_URL`、`AGENT_TIMEOUT`              |
-| 一直转圈不结束                                      | demo 无最大圈数；检查系统指令或换更强的模型                                 |
+| 现象 | 原因与处理 |
+|---|---|
+| `[plugin] 跳过全部外部 Python 插件：未找到可用的 Python >= 3.8` | 仅当 `tools/plugins/` 非空且需要运行外部 Python 插件时出现；内置 `echo`/`lookup` 不受影响。设置 `AGENT_PYTHON` 或传 `--python <路径>` |
+| Windows 下外部插件或 SDK 中文乱码 | 核心调用外部插件已注入 `PYTHONUTF8=1`；SDK 调用二进制已强制 UTF-8 解码。请确认自定义脚本本身以 UTF-8 保存 |
+| `未找到可执行文件 mini_agent`（SDK 报错） | 先执行 `cargo build --offline`，或设置 `MINI_AGENT_BIN` 指向可执行文件 |
+| 回执 `数据表不存在：xxx（当前可用表：inventory）` | 模型猜错表名；确认 `--list-tools` 中已列出正确表名 |
+| 回执 `非法数据表名：...` | 内置 `lookup` 已拦截含 `/`、`\` 或 `..` 的路径穿越表名 |
+| `请求模型失败` / 超时 | 本地 Ollama 未启动，或检查 `AGENT_BASE_URL`、`AGENT_MODEL`、`AGENT_TIMEOUT` |
+| 一直转圈不结束 | 当前尚无最大圈数限制；检查系统指令或更换更强的模型 |
 
 ---
 
 ## 相关文档
 
-本目录自带的副本（`docs/`）：
+**架构图与流程图（`docs/diagrams/`）**：
 
-- `docs/agent-loop-simple.drawio`：最小 Agent Loop 流程图
-- `docs/turn_flow.drawio`：turn 完整流程图
-- `docs/codex-language-analysis.md`：codex 语言使用场景分析（本次语言对标的依据）
-- `docs/mini_agent_codex_alignment_report.md`：mini_agent 与 codex 架构对齐及缺失清单
-- `docs/codex-directory-architecture-analysis.md`、`docs/codex-git-history-analysis.md`、`docs/mini_agent_roadmap.pptx`：其它分析与路线图
+- [docs/diagrams/project-architecture.drawio](docs/diagrams/project-architecture.drawio)：项目整体架构图（**调整目录或文件层级时须同步更新**）
+- [docs/diagrams/directory-hierarchy.drawio](docs/diagrams/directory-hierarchy.drawio)：目录层级架构图（**调整目录或文件层级时须同步更新**）
+- [docs/diagrams/agent-loop-simple.drawio](docs/diagrams/agent-loop-simple.drawio)：最小 Agent Loop 流程图
+- [docs/diagrams/turn_flow.drawio](docs/diagrams/turn_flow.drawio)：turn 完整流程图
 
-以下位于 codex 仓库（mini_agent 已移出仓库，用绝对路径引用）：
+**命令手册与操作指南（`docs/guides/`）**：
 
-- `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-minimal-architecture/学习手册.md` 第 7 章：最小骨架落地、通用化改造、demo 级边界、7 节点对照与实测记录
-- `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-minimal-architecture/archive/mini_agent_py_v0/`：语言替换前的纯 Python 版完整备份
-- `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-minimal-architecture/state.json`：该主题的学习状态
-- `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-languages/学习方案.md`：28 单元 A 档学习路线（决定「后期发展方向」各阶段的推进节奏）
-- `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-languages/state.json`：语言学习进度（当前 3/28，下一步 U4）
+- [docs/guides/dev-tools-commands.md](docs/guides/dev-tools-commands.md)：Agent 开发常用工具命令手册（Cargo / Ollama / Docker / Python & `uv` / HTTP / GPU / Git，Linux & Windows 对照）
+
+**调研、分析报告（`docs/reports/`）、演示文稿（`docs/slides/`）与子目录说明**：
+
+- [docs/reports/codex-language-analysis.md](docs/reports/codex-language-analysis.md)：codex 语言使用场景分析
+- [docs/reports/rust-agent-advantage-research.md](docs/reports/rust-agent-advantage-research.md)：Rust 作为 Agent 核心语言的优势与分阶段选型调研
+- [docs/reports/mini_agent_codex_alignment_report.md](docs/reports/mini_agent_codex_alignment_report.md)：mini_agent 与 codex 架构对齐及缺失清单
+- [docs/reports/codex-directory-architecture-analysis.md](docs/reports/codex-directory-architecture-analysis.md)、[docs/reports/codex-git-history-analysis.md](docs/reports/codex-git-history-analysis.md)：其它分析报告
+- [docs/slides/mini_agent_roadmap.pptx](docs/slides/mini_agent_roadmap.pptx)：路线图演示文稿
+- [sdk/python/README.md](sdk/python/README.md)：Python SDK 雏形使用说明
+- [tools/plugins/README.md](tools/plugins/README.md)：外部 Python 插件目录说明与契约
