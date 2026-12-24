@@ -1,22 +1,22 @@
-//! 插件加载器（对应 codex-rs/core/src/tools/spec_plan.rs 装配步骤 + core-plugins 机制）。
+//! 外部 Python 插件加载器（对应 codex-rs/core/src/tools/spec_plan.rs 装配步骤 + core-plugins 机制）。
 //!
-//! 插件约定（每个插件一个目录，成对两个 Python 脚本，对标 codex 的 Python skills 示例脚本）：
+//! 插件约定（每个插件一个目录，成对两个 Python 脚本）：
 //!     <插件目录>/spec.py      —— 运行时打印 create_tool() 的 JSON（菜单）
 //!     <插件目录>/handler.py   —— 从 stdin 读 JSON 参数，打印 handle(**kwargs) 的结果（做法）
 //!
-//! Rust 核心通过子进程 + JSON 与 Python 插件通信，边界与 codex 的跨语言契约一致：
-//! 核心不含任何领域数据，新增工具 = 新增一个插件目录，不改核心代码。
+//! 仅当插件目录中实际存在外部插件子目录时才会探测 Python 解释器；
+//! 宿主机无 Python 或单个插件出错时，只向 stderr 打印告警并跳过，不影响内置 Rust 工具。
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde_json::Value;
 
+use super::python::{resolve_python, PythonRuntime};
 use crate::protocol::ToolSpec;
 
 pub const SPEC_FILE: &str = "spec.py";
 pub const HANDLER_FILE: &str = "handler.py";
 
-/// 一个已装配的插件：菜单 + 做法脚本路径。
+/// 一个已装配的外部 Python 插件：菜单 + 做法脚本路径。
 #[derive(Debug, Clone)]
 pub struct PluginEntry {
     pub spec: ToolSpec,
@@ -46,19 +46,24 @@ pub fn discover_plugin_dirs(plugin_dir: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-/// 加载单个插件，返回 PluginEntry（菜单 / 做法脚本路径）。
-pub fn load_plugin(plugin_path: &Path, data_dir: &Path) -> Result<PluginEntry, String> {
+/// 使用指定 Python 运行时加载单个插件，返回 PluginEntry。
+pub fn load_plugin(
+    plugin_path: &Path,
+    data_dir: &Path,
+    runtime: &PythonRuntime,
+) -> Result<PluginEntry, String> {
     let spec_path = plugin_path.join(SPEC_FILE);
     let handler_path = plugin_path.join(HANDLER_FILE);
     if !spec_path.is_file() || !handler_path.is_file() {
         return Err(format!("缺少 {SPEC_FILE} 或 {HANDLER_FILE}"));
     }
 
-    let out = Command::new("python3")
+    let out = runtime
+        .command()
         .arg(&spec_path)
         .arg(data_dir)
         .output()
-        .map_err(|e| format!("调用 python3 失败：{e}"))?;
+        .map_err(|e| format!("调用 Python（{}）失败：{e}", runtime.executable.display()))?;
     if !out.status.success() {
         return Err(format!(
             "spec.py 执行失败：{}",
@@ -76,14 +81,31 @@ pub fn load_plugin(plugin_path: &Path, data_dir: &Path) -> Result<PluginEntry, S
     })
 }
 
-/// 加载全部插件；单个插件出错只告警跳过，不影响整体启动。
-pub fn load_all_plugins(plugin_dir: &Path, data_dir: &Path) -> Vec<PluginEntry> {
+/// 加载全部外部插件；目录为空时不探测 Python，出错只向 stderr 告警跳过。
+pub fn load_all_plugins(
+    plugin_dir: &Path,
+    data_dir: &Path,
+    configured_python: Option<&Path>,
+) -> (Vec<PluginEntry>, Option<PythonRuntime>) {
+    let dirs = discover_plugin_dirs(plugin_dir);
+    if dirs.is_empty() {
+        return (Vec::new(), None);
+    }
+
+    let runtime = match resolve_python(configured_python) {
+        Ok(rt) => rt,
+        Err(e) => {
+            eprintln!("[plugin] 跳过全部外部 Python 插件：{e}");
+            return (Vec::new(), None);
+        }
+    };
+
     let mut loaded = Vec::new();
-    for plugin_path in discover_plugin_dirs(plugin_dir) {
-        match load_plugin(&plugin_path, data_dir) {
+    for plugin_path in dirs {
+        match load_plugin(&plugin_path, data_dir, &runtime) {
             Ok(entry) => loaded.push(entry),
-            Err(e) => println!("[plugin] 跳过 {}：{e}", plugin_path.display()),
+            Err(e) => eprintln!("[plugin] 跳过 {}：{e}", plugin_path.display()),
         }
     }
-    loaded
+    (loaded, Some(runtime))
 }

@@ -1,7 +1,7 @@
 //! 契约层（对应 codex-rs/tools + codex-api 的请求类型）。
 //!
-//! 最少依赖、不放业务逻辑，只负责「把意思说清楚」（三份单据 + 请求内容）。
-//! 每个类型都实现 Display（对应 Python 版的 pretty() / __str__），便于其它地方打印。
+//! 最少依赖、不放业务逻辑，只负责「把意思说清楚」（三份单据 + 请求内容 + CLI JSON 输出契约）。
+//! 每个核心单据类型都实现 Display（对应 Python 版的 pretty() / __str__），便于其它地方打印。
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fmt;
@@ -52,7 +52,7 @@ fn tool_call_lines(calls: &Value) -> Vec<String> {
 }
 
 /// 菜单：向模型声明一个工具有哪些参数。
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ToolSpec {
     pub name: String,
     pub description: String,
@@ -93,7 +93,7 @@ impl fmt::Display for ToolSpec {
 }
 
 /// 点单：模型提出的工具调用。
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ToolCall {
     pub call_id: String,
     pub name: String,
@@ -110,7 +110,7 @@ impl fmt::Display for ToolCall {
 }
 
 /// 回执：工具执行结果，回填给模型。
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ToolOutput {
     pub call_id: String,
     pub content: String,
@@ -122,6 +122,34 @@ impl fmt::Display for ToolOutput {
         writeln!(f, "  call_id：{}", self.call_id)?;
         writeln!(f, "  内容：{}", one_line(&self.content))
     }
+}
+
+/// 一次工具调用的完整记录（供 `--json` 与外部 SDK 消费）。
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ToolInvocation {
+    pub step: usize,
+    pub call: ToolCall,
+    pub output: ToolOutput,
+}
+
+/// 单轮 `run_turn` 的结构化输出契约（`--json` 模式）。
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct TurnResult {
+    pub answer: String,
+    pub steps: usize,
+    pub model: String,
+    pub tool_invocations: Vec<ToolInvocation>,
+    pub error: Option<String>,
+}
+
+/// `--list-tools --json` 模式的结构化输出契约。
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ListToolsResult {
+    pub model: String,
+    pub base_url: String,
+    pub data_dir: String,
+    pub plugin_dir: String,
+    pub tools: Vec<ToolSpec>,
 }
 
 /// 发给模型的语义内容（对应 core/src/client_common.rs::Prompt）。
@@ -176,5 +204,53 @@ impl fmt::Display for Prompt {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turn_result_json_round_trip() {
+        let original = TurnResult {
+            answer: "激光切割机库存为 12".to_string(),
+            steps: 2,
+            model: "qwen3:4b".to_string(),
+            tool_invocations: vec![ToolInvocation {
+                step: 1,
+                call: ToolCall {
+                    call_id: "call_1".to_string(),
+                    name: "lookup".to_string(),
+                    arguments: json!({"table": "inventory", "name": "激光切割机"}),
+                },
+                output: ToolOutput {
+                    call_id: "call_1".to_string(),
+                    content: "库存=12".to_string(),
+                },
+            }],
+            error: None,
+        };
+        let encoded = serde_json::to_string(&original).unwrap();
+        let decoded: TurnResult = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(original, decoded);
+    }
+
+    #[test]
+    fn list_tools_result_json_round_trip() {
+        let original = ListToolsResult {
+            model: "qwen3:4b".to_string(),
+            base_url: "http://127.0.0.1:11434/v1".to_string(),
+            data_dir: "/tmp/data".to_string(),
+            plugin_dir: "/tmp/plugins".to_string(),
+            tools: vec![ToolSpec {
+                name: "echo".to_string(),
+                description: "原样回显".to_string(),
+                parameters: json!({"type": "object"}),
+            }],
+        };
+        let encoded = serde_json::to_string(&original).unwrap();
+        let decoded: ListToolsResult = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(original, decoded);
     }
 }
