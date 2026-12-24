@@ -1,0 +1,172 @@
+<mxfile host="65bd71144e">
+    <diagram id="mini_agent_project_arch" name="mini_agent 项目架构图">
+        <mxGraphModel dx="362" dy="178" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="960" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="pa_title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=20;fontStyle=1;fontColor=#0F172A;" value="mini_agent 项目架构图（Linux / Windows 跨平台）" vertex="1">
+                    <mxGeometry height="34" width="900" x="40" y="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#475569;" value="对标 codex 分层：Rust 核心主体 + 内置 Rust 基础工具 + 可选外部 Python 插件 + 极薄 Python SDK（--json 稳定契约）。" vertex="1">
+                    <mxGeometry height="24" width="1280" x="40" y="54" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_z_entry" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12.5;fontStyle=1;fontColor=#334155;" value="调用入口层（Entrypoints）" vertex="1">
+                    <mxGeometry height="116" width="1280" x="40" y="94" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_cli" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1E293B;strokeColor=#0F172A;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" value="终端用户 CLI&#xa;Linux: mini_agent ｜ Windows: mini_agent.exe（人类可读或 --json）" vertex="1">
+                    <mxGeometry height="58" width="420" x="150" y="132" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_sdk" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.6;fontColor=#064E3B;fontSize=11.5;fontStyle=1;" value="Python SDK 雏形（sdk/python/mini_agent_sdk）&#xa;MiniAgent · runtime.py（跨平台定位二进制）· models.py（零第三方依赖）" vertex="1">
+                    <mxGeometry height="58" width="520" x="690" y="132" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_z_core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F0F9FF;strokeColor=#60A5FA;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12.5;fontStyle=1;fontColor=#1E3A8A;" value="Rust 核心主体（src/：lib.rs 库 + main.rs 入口，无 C 依赖）" vertex="1">
+                    <mxGeometry height="320" width="820" x="40" y="236" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_main" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;" value="入口层 main.rs&#xa;CLI 参数解析 · --list-tools / --json 分发" vertex="1">
+                    <mxGeometry height="58" width="320" x="290" y="276" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_config" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11;" value="配置层 config.rs&#xa;环境变量 → current_exe() 向上查找&#xa;→ CARGO_MANIFEST_DIR 兜底" vertex="1">
+                    <mxGeometry height="68" width="234" x="68" y="376" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_loop" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=11.5;fontStyle=1;" value="大脑层 loop_.rs + prompt.rs&#xa;run_turn_detailed（7 节点主循环）&#xa;build_prompt · stderr/stdout 分离" vertex="1">
+                    <mxGeometry height="68" width="256" x="324" y="376" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_proto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.6;fontColor=#78350F;fontSize=11;" value="契约层 protocol.rs&#xa;ToolSpec / ToolCall / ToolOutput&#xa;Prompt / TurnResult / ListToolsResult" vertex="1">
+                    <mxGeometry height="68" width="236" x="602" y="376" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11;" value="客户端层 client.rs&#xa;ModelClient::stream（ureq 同步 HTTP / 纯 Rust TLS）" vertex="1">
+                    <mxGeometry height="58" width="324" x="290" y="476" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_z_tools" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#FAF5FF;strokeColor=#A78BFA;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12.5;fontStyle=1;fontColor=#4C1D95;" value="双源工具层（src/tools/）" vertex="1">
+                    <mxGeometry height="320" width="430" x="890" y="236" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_registry" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=2;fontColor=#4C1D95;fontSize=11.5;fontStyle=1;" value="工具登记表 registry.rs（ToolRegistry）&#xa;内置优先 + 外置可选 · 重名跳过并告警到 stderr" vertex="1">
+                    <mxGeometry height="64" width="356" x="920" y="276" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_builtins" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.6;fontColor=#4C1D95;fontSize=11;" value="内置 Rust 工具 builtins/&#xa;EchoTool · TableLookupTool（零 Python 依赖，原生跨平台）" vertex="1">
+                    <mxGeometry height="68" width="356" x="920" y="376" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_loader" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#4C1D95;fontSize=11;" value="外部插件加载器 loader.rs + python.rs&#xa;目录为空不探测 · 跨平台探测 Python &gt;= 3.8 + PYTHONUTF8=1" vertex="1">
+                    <mxGeometry height="62" width="356" x="920" y="474" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_z_ext" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12.5;fontStyle=1;fontColor=#334155;" value="外部数据、插件与模型后端" vertex="1">
+                    <mxGeometry height="122" width="1280" x="40" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_data" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;fontSize=11.5;" value="领域数据 data/*.json&#xa;inventory.json（文件名即表名 · 运行时扫描「菜单即发现」）" vertex="1">
+                    <mxGeometry height="64" width="366" x="68" y="628" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_llm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#475569;strokeWidth=1.6;fontColor=#0F172A;fontSize=11.5;" value="OpenAI 兼容模型后端&#xa;默认本地 Ollama /v1/chat/completions（Linux / Windows 均为 qwen3:4b-instruct）" vertex="1">
+                    <mxGeometry height="64" width="388" x="466" y="628" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_plugins" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontColor=#064E3B;fontSize=11.5;" value="可选外部 Python 插件 tools/plugins/&lt;name&gt;/&#xa;spec.py + handler.py（stdin/stdout JSON，默认为空）" vertex="1">
+                    <mxGeometry height="64" width="410" x="886" y="628" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e1" edge="1" parent="1" source="pa_cli" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F172A;strokeWidth=1.6;exitX=0.5;exitY=1;entryX=0.21875;entryY=0;" target="pa_main">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="360" y="220"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_e2" edge="1" parent="1" source="pa_sdk" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontSize=11;fontColor=#064E3B;labelBackgroundColor=#FFFFFF;exitX=0.35;exitY=1;entryX=0.75;entryY=0;" target="pa_main" value="子进程 --json (UTF-8, shell=False)">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="872" y="220"/>
+                            <mxPoint x="530" y="220"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_e3" edge="1" parent="1" source="pa_main" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" target="pa_config">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e4" edge="1" parent="1" source="pa_main" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.6;" target="pa_loop">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e5" edge="1" parent="1" source="pa_main" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="pa_proto">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e6" edge="1" parent="1" source="pa_main" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.6;fontSize=11;fontColor=#4C1D95;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;entryX=0;entryY=0.28;" target="pa_registry" value="装配">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e7" edge="1" parent="1" source="pa_loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.6;" target="pa_client">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e8" edge="1" parent="1" source="pa_loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=1.4;dashed=1;" target="pa_proto">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e9" edge="1" parent="1" source="pa_loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.6;fontSize=10.5;fontColor=#4C1D95;labelBackgroundColor=#FFFFFF;exitX=0.8;exitY=1;entryX=0;entryY=0.72;" target="pa_registry" value="dispatch">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="529" y="460"/>
+                            <mxPoint x="875" y="460"/>
+                            <mxPoint x="875" y="322"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_e10" edge="1" parent="1" source="pa_registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.6;fontSize=10.5;fontColor=#4C1D95;labelBackgroundColor=#FAF5FF;" target="pa_builtins" value="优先内置">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_e11" edge="1" parent="1" source="pa_registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.5;dashed=1;fontSize=10.5;fontColor=#4C1D95;labelBackgroundColor=#FAF5FF;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" target="pa_loader" value="可选">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1302" y="308"/>
+                            <mxPoint x="1302" y="505"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_e12" edge="1" parent="1" source="pa_builtins" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=1.5;fontSize=10.5;fontColor=#78350F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" target="pa_data" value="扫描 *.json">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="850" y="410"/>
+                            <mxPoint x="850" y="572"/>
+                            <mxPoint x="251" y="572"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_e13" edge="1" parent="1" source="pa_client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.6;fontSize=10.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.19;entryY=0;" target="pa_llm" value="HTTP POST /chat/completions">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="452" y="560"/>
+                            <mxPoint x="540" y="560"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_e14" edge="1" parent="1" source="pa_loader" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.5;fontSize=10.5;fontColor=#064E3B;labelBackgroundColor=#FFFFFF;" target="pa_plugins" value="stdin/stdout JSON (PYTHONUTF8=1)">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1098" y="610"/>
+                            <mxPoint x="1098" y="610"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pa_note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFBEB;strokeColor=#F59E0B;strokeWidth=1.2;fontColor=#78350F;fontSize=11;align=left;spacingLeft=12;spacingRight=12;verticalAlign=middle;" value="架构红线与同步规则：核心零领域数据、基础工具内置 Rust、跨语言只认 JSON 契约（CLI --json 与插件 stdin/stdout）。&#xa;每次调整目录或文件层级（新增、移动、删除目录或模块）时，必须同步更新 docs/diagrams/project-architecture.drawio、docs/diagrams/directory-hierarchy.drawio 与 README.md。" vertex="1">
+                    <mxGeometry height="58" width="1280" x="40" y="732" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#334155;" value="颜色说明" vertex="1">
+                    <mxGeometry height="106" width="1280" x="40" y="806" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#1E293B;strokeColor=#0F172A;strokeWidth=1.5;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" value="用户入口" vertex="1">
+                    <mxGeometry height="40" width="130" x="66" y="846" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;fontSize=11;fontStyle=1;" value="Rust 核心模块" vertex="1">
+                    <mxGeometry height="40" width="160" x="220" y="846" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.6;fontColor=#4C1D95;fontSize=11;fontStyle=1;" value="双源工具层" vertex="1">
+                    <mxGeometry height="40" width="150" x="404" y="846" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.6;fontColor=#78350F;fontSize=11;fontStyle=1;" value="契约 / 领域数据" vertex="1">
+                    <mxGeometry height="40" width="165" x="578" y="846" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.6;fontColor=#064E3B;fontSize=11;fontStyle=1;" value="Python SDK / 外部插件" vertex="1">
+                    <mxGeometry height="40" width="190" x="767" y="846" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#475569;strokeWidth=1.6;fontColor=#0F172A;fontSize=11;fontStyle=1;" value="外部模型服务" vertex="1">
+                    <mxGeometry height="40" width="150" x="981" y="846" as="geometry"/>
+                </mxCell>
+                <mxCell id="pa_lg7" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=10.5;fontColor=#94A3B8;" value="更新日期：2026-12-25" vertex="1">
+                    <mxGeometry height="28" width="146" x="1152" y="852" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
