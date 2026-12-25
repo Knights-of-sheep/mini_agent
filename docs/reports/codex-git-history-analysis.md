@@ -276,7 +276,7 @@
 ## 附录：核心采集命令
 
 ```bash
-cd /home/guojifang/Documents/experiment/github-agent/codex
+cd <codex-repo>
 git branch -a | grep -i master                      # 确认无 master，主分支为 origin/main
 git rev-list --count origin/main                    # 14511
 git log origin/main --format='%ad' --date=format:'%Y-%m' | sort | uniq -c

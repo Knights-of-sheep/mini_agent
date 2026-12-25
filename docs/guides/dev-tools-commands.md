@@ -59,7 +59,30 @@ cargo deny check advisories bans licenses
 
 > **Windows 构建提速建议**：将项目 `target\` 目录加入 Windows 安全中心的「排除项」，可避免实时杀毒扫描大量中间文件（常见提速 2–5 倍）。
 >
-> **Windows 找不到 `gcc.exe` 时**：本机 Rust 默认使用 `x86_64-pc-windows-gnu` 工具链，`ring` 的构建脚本需要 MinGW 的 `gcc.exe`。用户 PATH 已含 `D:\msys64\ucrt64\bin`；若当前 PowerShell 是老会话，重开窗口或先执行 `$env:Path = "D:\msys64\ucrt64\bin;" + $env:Path`。
+> **Windows 找不到 `gcc.exe` 时**：本机 Rust 使用 `x86_64-pc-windows-gnu` 工具链，`ring` 的构建脚本需要 MinGW 的 `gcc.exe`，来自 MSYS2 的 `ucrt64\bin` 目录（已登记在用户 PATH 首项）。
+>
+> **如果 `gcc.exe` 报 `ToolExecError` / 静默 exit 1**：这是 DLL 抢占，不是缺工具。`cc1.exe` 位于 `ucrt64\lib\gcc\x86_64-w64-mingw32\<ver>\`，其依赖的 `libwinpthread-1.dll` 等运行库在 `ucrt64\bin`，不在自身目录，Windows 只能回落到 PATH 查找——若 conda 环境排在前面，同名旧版 DLL 会被抢先加载，`cc1.exe` 随即崩溃。
+>
+> 本机已做根治处理：把 `cc1.exe` 所需的 7 个运行库（`libgmp-10.dll`、`libisl-23.dll`、`libmpc-3.dll`、`libmpfr-6.dll`、`libwinpthread-1.dll`、`libz-1.dll`、`libzstd.dll`）复制到 `cc1.exe` 同目录，Windows 优先加载同目录 DLL，从此与 PATH 顺序无关，`conda activate` 前后都能正常编译。**升级 MSYS2 的 gcc 包后需重新复制**（版本目录名会变）。
+>
+> ```powershell
+> # 定位 MSYS2 根目录并验证 gcc 是否正常（正常应输出预处理结果并 exit 0）
+> $gcc = (Get-Command gcc -ErrorAction SilentlyContinue).Source
+> & $gcc -E .\tmp.c; $LASTEXITCODE
+>
+> # gcc 升级后重新执行固化（把 <ver> 换成实际版本号）
+> $gccDir = Split-Path (Split-Path $gcc)   # ...\ucrt64\bin
+> $dst = Join-Path (Split-Path $gccDir) "lib\gcc\x86_64-w64-mingw32\<ver>"
+> 'libgmp-10.dll','libisl-23.dll','libmpc-3.dll','libmpfr-6.dll','libwinpthread-1.dll','libz-1.dll','libzstd.dll' |
+>   ForEach-Object { Copy-Item (Join-Path $gccDir $_) (Join-Path $dst $_) -Force }
+> ```
+>
+> **若误切到 MSVC 工具链**：本机未安装 Visual Studio，`x86_64-pc-windows-msvc` 缺少 `link.exe` 与 Windows SDK，会退化命中 MSYS2 `usr\bin` 下的 coreutils `link.exe` 而报 `link: extra operand`。切回即可：
+>
+> ```powershell
+> rustup default stable-x86_64-pc-windows-gnu
+> rustup show            # 确认 active-toolchain 为 stable-x86_64-pc-windows-gnu
+> ```
 
 ### 1.3 运行场景速查（按场景选命令）
 
@@ -73,7 +96,7 @@ cargo deny check advisories bans licenses
 | 脚本 / SDK 集成（JSON 契约） | `cargo run --offline -- --json "库存是多少？" 2>/dev/null \| jq -r '.answer'` | `.\target\release\mini_agent.exe --json "库存是多少？" 2>$null \| python -c "import sys,json;print(json.load(sys.stdin)['answer'])"` | `--json` 时过程日志写 `stderr`，`stdout` 只有纯 UTF-8 JSON（`TurnResult`） |
 | 临时换模型或系统指令 | `cargo run --offline -- --model qwen3:4b-instruct --instructions "只用英文回答" "你好"` | `.\target\release\mini_agent.exe --model qwen3:4b-instruct --instructions "只用英文回答" "你好"` | `--model` / `--instructions` 优先于环境变量与默认值 |
 | 换 OpenAI 兼容后端（vLLM / 远程 API） | `AGENT_BASE_URL=http://127.0.0.1:8000/v1 AGENT_MODEL=my-model cargo run --offline -- "你好"` | `$env:AGENT_BASE_URL="http://127.0.0.1:8000/v1"; $env:AGENT_MODEL="my-model"; .\target\release\mini_agent.exe "你好"` | 端点发 `/chat/completions`，无需改代码重编译 |
-| 换领域数据 / 指定外部插件与 Python | `cargo run --offline -- --data-dir ./data_other --plugin-dir ./plugins --python "$(command -v python3)" "你好"` | `.\target\release\mini_agent.exe --data-dir E:\other\data --plugin-dir E:\other\plugins --python (Get-Command python).Source "你好"` | 内置 `echo`/`lookup` 不依赖 Python；仅当 `--plugin-dir` 非空时才探测解释器 |
+| 换领域数据 / 指定外部插件与 Python | `cargo run --offline -- --data-dir ./data_other --plugin-dir ./plugins --python "$(command -v python3)" "你好"` | `.\target\release\mini_agent.exe --data-dir .\data_other --plugin-dir .\plugins --python (Get-Command python).Source "你好"` | 内置 `echo`/`lookup` 不依赖 Python；仅当 `--plugin-dir` 非空时才探测解释器；路径均相对项目根目录 |
 | 调大请求超时（长思考 / 慢后端） | `AGENT_TIMEOUT=300 cargo run --offline -- "复杂问题"` | `$env:AGENT_TIMEOUT="300"; .\target\release\mini_agent.exe "复杂问题"` | 默认 `120` 秒 |
 | 查看全部参数 | `cargo run --offline -- --help` | `.\target\release\mini_agent.exe --help` | 列出 `--model` / `--instructions` / `--data-dir` / `--plugin-dir` / `--python` / `--list-tools` / `--json` |
 
@@ -115,7 +138,7 @@ ollama rm qwen3:4b                          # 删除不再需要的本地模型
 
 | 变量 | 示例值 | 作用 |
 |---|---|---|
-| `OLLAMA_MODELS` | `D:\OllamaModels` / `/data/ollama` | 指定模型权重存放目录 |
+| `OLLAMA_MODELS` | `<模型目录绝对路径>`（如 Windows 的 `D:\OllamaModels`、Linux 的 `/data/ollama`） | 指定模型权重存放目录；此项是 Ollama 自身的配置，与项目目录无关 |
 | `OLLAMA_HOST` | `127.0.0.1:11434` 或 `0.0.0.0:11434` | 服务监听地址（局域网/容器访问需改为 `0.0.0.0`） |
 | `OLLAMA_KEEP_ALIVE` | `5m` / `30m` / `0` | 模型驻留显存时长（`0` 为用完立即卸载） |
 | `OLLAMA_NUM_PARALLEL` | `1` / `2` | 并发推理槽位数（小显存显卡建议保持 `1`） |
@@ -217,7 +240,8 @@ python -m unittest discover -s sdk/python/tests -v
 $env:PYTHONPATH = "sdk/python/src"; python -c "from mini_agent_sdk import MiniAgent; print(MiniAgent().list_tools().tools[0].name)"
 
 # 指向 release 二进制（SDK 通过 --json 子进程调用它，默认探测 debug 产物）
-$env:MINI_AGENT_BIN = "E:\AGENT\mini_agent\target\release\mini_agent.exe"
+# 在项目根目录执行，用相对路径即可
+$env:MINI_AGENT_BIN = ".\target\release\mini_agent.exe"
 python sdk/python/examples/quickstart.py --list-tools
 ```
 

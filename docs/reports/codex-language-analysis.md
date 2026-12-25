@@ -141,7 +141,7 @@
 ## 附录：核心采集命令
 
 ```bash
-cd /home/guojifang/Documents/experiment/github-agent/codex
+cd <codex-repo>
 git ls-files | sed -n 's/.*\.\([^./]*\)$/\1/p' | sort | uniq -c | sort -rn | head -40
 git ls-files | awk -F/ '{print $1}' | sort | uniq -c | sort -rn | head -20
 for ext in rs ts py c h sh sql; do

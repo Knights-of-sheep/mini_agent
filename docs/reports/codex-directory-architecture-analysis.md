@@ -1,6 +1,6 @@
 # OpenAI Codex 仓库目录架构深度分析报告
 
-> **分析范围**：`/home/guojifang/Documents/experiment/github-agent/codex` 全量源码与工程目录（已按要求排除本地学习目录 `my_learning/` 与 `AA-for-study/`，并剔除 `.git/`、`target/`、`node_modules/` 等构建缓存）
+> **分析范围**：外部 codex 仓库（下文记作 `<codex-repo>`）全量源码与工程目录（已按要求排除本地学习目录 `my_learning/` 与 `AA-for-study/`，并剔除 `.git/`、`target/`、`node_modules/` 等构建缓存）
 > **仓库基线版本**：`codex-rs` Workspace `v0.173.0`（Rust Edition `2024`，`Apache-2.0` 许可）
 > **生成时间**：2026-12-23
 

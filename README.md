@@ -34,8 +34,8 @@ python sdk/python/examples/quickstart.py --list-tools
 
 ```text
 模型：qwen3:4b-instruct @ http://127.0.0.1:11434/v1
-数据目录：E:\AGENT\mini_agent\data
-插件目录：E:\AGENT\mini_agent\tools\plugins
+数据目录：data
+插件目录：tools\plugins
 已加载工具：echo, lookup
   - echo: 原样回显传入的文本。用于验证工具调用链路是否通畅。
   - lookup: 按名称查询数据表中的记录。数据表来自 data/ 目录下的 JSON 文件（文件名即表名）。当前可用数据表：inventory。下表列出每张表里的记录名，name 参数必须与记录名逐字一致（保持原样，不要翻译成英文）：

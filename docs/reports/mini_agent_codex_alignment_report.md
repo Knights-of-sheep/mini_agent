@@ -1,8 +1,8 @@
 # mini_agent 与 Codex 源码架构对齐报告
 
-> **对比对象**：`/home/guojifang/Documents/experiment/mini_agent/`（阶段 0；本报告生成于语言替换前的 Python 版，Rust 核心 + Python 插件版见同目录 README）
+> **对比对象**：mini_agent 仓库根目录（阶段 0；本报告生成于语言替换前的 Python 版，Rust 核心 + Python 插件版见仓库根 README）
 > **参照基线**：`codex-rs/` Workspace `v0.173.0`（Rust Edition 2024，173 个 crate，约 247 万行 Rust 代码）
-> **仓库根**：`/home/guojifang/Documents/experiment/github-agent/codex`（下文 `codex-rs/...` 为仓库相对路径）
+> **仓库根**：外部 codex 仓库（下文记作 `<codex-repo>`；文中 `codex-rs/...` 为该仓库的相对路径）
 > **生成时间**：2026-12-23
 > **定位声明**：mini_agent 是**阶段性 demo**，对齐的是 codex 的**骨架语义与分层职责**，不是文件/类型一一对应；所有「缺失」均按 README「后期发展方向」分阶段补齐，非阶段 0 缺陷。
 
@@ -82,7 +82,7 @@
 
 ## 三、当前 demo 缺少的模块与功能清单（41 项）
 
-> 说明：以下均为 codex 真实存在、mini_agent 阶段 0 **没有**的模块/功能。每项给出 codex 真实路径、demo 现状、补齐阶段。阶段定义见 `/home/guojifang/Documents/experiment/mini_agent/README.md`「后期发展方向」。
+> 说明：以下均为 codex 真实存在、mini_agent 阶段 0 **没有**的模块/功能。每项给出 codex 真实路径、demo 现状、补齐阶段。阶段定义见仓库根 `README.md`「后期发展方向」。
 
 ### A. 入口与分发层（3 项）
 
@@ -215,7 +215,7 @@
 
 ## 附：主要参考文件
 
-- `/home/guojifang/Documents/experiment/mini_agent/README.md`（分层、demo 边界、后期发展方向、排错）
-- `/home/guojifang/Documents/experiment/github-agent/codex/my_learning/codex-minimal-architecture/学习手册.md` 第 7 章（骨架落地、通用化改造、7 节点对照）
+- 仓库根 `README.md`（分层、demo 边界、后期发展方向、排错）
+- `<codex-repo>/my_learning/codex-minimal-architecture/学习手册.md` 第 7 章（骨架落地、通用化改造、7 节点对照）
 - `agent-loop-simple.drawio`（最小 Agent Loop 流程图，本目录副本）
 - `codex-directory-architecture-analysis.md`（codex 仓库目录架构深度分析报告，本目录副本）
