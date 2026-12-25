@@ -143,6 +143,29 @@ ollama rm qwen3:4b                          # 删除不再需要的本地模型
 | `OLLAMA_KEEP_ALIVE` | `5m` / `30m` / `0` | 模型驻留显存时长（`0` 为用完立即卸载） |
 | `OLLAMA_NUM_PARALLEL` | `1` / `2` | 并发推理槽位数（小显存显卡建议保持 `1`） |
 
+> **Ollama 未启动导致 `请求模型失败：io: Connection refused`**：`ollama` 命令是客户端，模型服务需独立进程在监听 `11434`。
+>
+> ```powershell
+> # 检查服务是否在监听（应输出 LocalAddress/LocalPort/OwningProcess）
+> Get-NetTCPConnection -LocalPort 11434 -State Listen
+>
+> # 前台启动服务（调试用；Ctrl+C 停止）
+> & "D:\Ollama\ollama.exe" serve
+>
+> # 后台启动服务
+> Start-Process -FilePath "D:\Ollama\ollama.exe" -ArgumentList "serve" -WindowStyle Hidden
+> ```
+>
+> Windows 版 `ollama serve` 无 `install` 子命令，可用注册表 Run 项实现登录自启（当前用户级，免管理员权限）：
+>
+> ```powershell
+> $rk = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("SOFTWARE\Microsoft\Windows\CurrentVersion\Run", $true)
+> $rk.SetValue("Ollama", '"D:\Ollama\ollama.exe" serve', [Microsoft.Win32.RegistryValueKind]::String)
+> $rk.Close()
+> ```
+>
+> 注意 `OLLAMA_MODELS` 必须对服务进程可见：写入用户环境变量后需重新登录（或重启服务）才会生效。
+
 ### 2.3 API 连通性与思考模式调试
 
 ```bash
